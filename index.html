@@ -1792,7 +1792,8 @@ function buildUnitQuestionPool() {
         const ko = w.ko || (base && base.hints['하']) || '';
         const fix = UNIT_MEANING_FIX[key + '|' + ko];
         if (base && fix) {
-            const q = Object.assign({}, base, { id: 1000 + i, hints: { 하: ko, 중: fix[0], 상: fix[1] } });
+            // 화면에 나오는 철자(대소문자)는 단원 엑셀의 단어(w.en)를 따른다. 테마 녹음 파일은 테마 철자로 찾는다(audioWord).
+            const q = Object.assign({}, base, { id: 1000 + i, correct: w.en, audioWord: base.correct, hints: { 하: ko, 중: fix[0], 상: fix[1] } });
             if (fix[2]) {
                 // 테마 그림이 다른 뜻(예: 머리 빗는 그림)이라 테마 그림은 쓰지 않는다.
                 // 단원별 게임 이미지(예: 3학년 brush 붓)가 있으면 그것으로 그림 문제를 내고, 없으면 뜻·듣기 문제로만 낸다
@@ -1807,7 +1808,7 @@ function buildUnitQuestionPool() {
             return q;
         }
         if (base) {
-            return Object.assign({}, base, { id: 1000 + i, hints: Object.assign({}, base.hints, { 하: ko }) });
+            return Object.assign({}, base, { id: 1000 + i, correct: w.en, audioWord: base.correct, hints: Object.assign({}, base.hints, { 하: ko }) });
         }
         // 테마 그림이 없는 단어는 단원별 게임 이미지를 쓴다 (그것도 없으면 그림 없는 문제로만 나온다)
         const unitImg = UNIT.image(w.en);
@@ -2371,7 +2372,7 @@ function getWordAudioPath(q) {
     if (!q || !q.correct) return null;
     const unitSrc = UNIT.audio(q.correct); if (unitSrc) return unitSrc;   // 단원별 게임 음성을 먼저 쓴다
     if (!q.major) return null;
-    const fileBase = q.correct.replace(/\.$/, '');
+    const fileBase = (q.audioWord || q.correct).replace(/\.$/, '');
     return `audio/${UNIT.topicDir(q.major)}/${encodeURIComponent(fileBase)}.mp3`;
 }
 
