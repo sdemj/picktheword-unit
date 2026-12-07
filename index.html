@@ -2200,7 +2200,7 @@ function openHintPopup() {
         if (currentQuestionType === 'kr2en') {
             const hasPicture = !!(q.img || q.emoji);
             hintTextEl.innerText = currentDifficulty === '하'
-                ? (hasPicture ? '위 그림을 참고해 보세요!' : `첫 글자는 '${firstHintLetter(q.correct)}'이고, ${countHintLetters(q.correct)}글자예요.`)
+                ? (hasPicture ? '위 그림을 참고해 보세요!' : (countHintLetters(q.correct) <= 1 ? '뜻을 잘 읽고 알맞은 단어를 골라 보세요!' : `첫 글자는 '${firstHintLetter(q.correct)}'이고, ${countHintLetters(q.correct)}글자예요.`))
                 : (q.hints['하'] || '');
         } else {
             // 영어→한글 뜻 / 듣기: 하-tier(직역)는 답이나 마찬가지라 제외하고 중/상 서술문을 준다
@@ -2239,9 +2239,11 @@ function openHintPopup() {
         const hintText = document.getElementById('problem-hint');
         const descriptionHint = hintText ? hintText.innerText : '';
         const hintMode = currentQuestionIdx % 3;
-        if (hintMode === 1 && q) {
+        // 정답이 한 글자(I)면 글자 수·첫 글자 힌트가 곧 정답이라 서술형 힌트로 대신한다
+        const oneLetter = q && countHintLetters(q.correct) <= 1;
+        if (hintMode === 1 && q && !oneLetter) {
             hintTextEl.innerText = `정답은 총 ${countHintLetters(q.correct)}글자예요!`;
-        } else if (hintMode === 2 && q) {
+        } else if (hintMode === 2 && q && !oneLetter) {
             hintTextEl.innerText = `정답은 '${firstHintLetter(q.correct)}'로 시작해요!`;
         } else {
             hintTextEl.innerText = descriptionHint;
