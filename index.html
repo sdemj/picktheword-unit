@@ -2388,11 +2388,15 @@ if ('speechSynthesis' in window) {
     window.speechSynthesis.addEventListener('voiceschanged', pickEnglishVoice);
 }
 
+// 단어 발음(영어) 음량. 1 이 원래 크기이고, 줄이려면 이 값만 낮추면 세 가지 재생 방식에 모두 적용된다
+const WORD_VOLUME = 0.85;
+
 function speakWord(word, onEnd) {
     if (!('speechSynthesis' in window)) { if (onEnd) onEnd(); return; }
     window.speechSynthesis.cancel();
     const utter = new SpeechSynthesisUtterance(word);
     utter.lang = 'en-US';
+    utter.volume = WORD_VOLUME;
     utter.rate = 0.85;
     const voice = cachedEnglishVoice || pickEnglishVoice();
     if (voice) utter.voice = voice;
@@ -2455,7 +2459,10 @@ function playWordAudio(q) {
             if (audioCtx !== ctx) { playWordAudioElement(src, q, resumeBgm); return; } // 그사이 백그라운드에 다녀와 새로 만들었다
             const node = ctx.createBufferSource();
             node.buffer = buf;
-            node.connect(ctx.destination);
+            const wordGain = ctx.createGain();
+            wordGain.gain.value = WORD_VOLUME;
+            node.connect(wordGain);
+            wordGain.connect(ctx.destination);
             node.onended = () => {
                 if (currentWordSource !== node) return;
                 currentWordSource = null;
@@ -2488,6 +2495,7 @@ function loadWordBuffer(src) {
 
 function playWordAudioElement(src, q, resumeBgm) {
     const audio = new Audio(src);
+    audio.volume = WORD_VOLUME;
     currentWordAudio = audio;
     audio.onended = resumeBgm;
     audio.onerror = () => speakWord(q.correct, resumeBgm);
