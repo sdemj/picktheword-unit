@@ -859,6 +859,8 @@ window.removeWhiteBackground = function (imgEl, opts) {
             intro: document.getElementById('bgm-intro'), // 인트로/주제선택/난이도선택 화면
             game: document.getElementById('bgm-game')    // 실제 게임 화면
         };
+        if (bgmTracks.intro) bgmTracks.intro.volume = 0.4; // 인트로 배경음은 7개 게임 모두 0.4 로 맞춘다
+        if (bgmTracks.game) bgmTracks.game.volume = 0.3;   // 게임 중 배경음 (단어 발음이 묻히지 않게 줄인다)
         let currentBgmKey = 'intro';
         let musicMuted = false; // 초기 상태: 음악 켜짐
         let audioUnlocked = false; // 브라우저가 소리 재생을 허용했는지 여부 (사용자 상호작용 필요)
